@@ -1,0 +1,10 @@
+.godot/
+/android/
+*.fury
+*.suppapack
+*.apk
+*.apk.idsig
+build/
+bin/
+obj/
+*.cs.uid

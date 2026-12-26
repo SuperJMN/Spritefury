@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\external\SuppaBattle\src\SuppaBattle.Core\SuppaBattle.Core.csproj" />
+    <ProjectReference Include="..\..\external\SuppaBattle\src\SuppaBattle.Content\SuppaBattle.Content.csproj" />
+    <ProjectReference Include="..\..\external\SuppaBattle\src\SuppaBattle.Presentation\SuppaBattle.Presentation.csproj" />
+    <ProjectReference Include="..\..\external\SuppaBattle\src\SuppaBattle.Scripting\SuppaBattle.Scripting.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

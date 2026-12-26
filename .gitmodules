@@ -1,0 +1,6 @@
+[submodule "external/SuppaBattle"]
+	path = external/SuppaBattle
+	url = ../SuppaBattle.git
+[submodule "packs"]
+	path = packs
+	url = ../Spritefury.Packs.git

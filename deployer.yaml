@@ -1,0 +1,38 @@
+version: 1
+
+github:
+  enabled: true
+  owner: SuperJMN
+  repo: Spritefury
+  token:
+    from: env
+    name: GITHUB_TOKEN
+  outputDir: artifacts
+  packages:
+    - project: src/Spritefury.Arena.Godot/project.godot
+      beforeExport:
+        - "dotnet run --project tools/Spritefury.Arena.Packager/Spritefury.Arena.Packager.csproj -- --output src/Spritefury.Arena.Godot/official.fury"
+      formats:
+        - type: appimage
+          arch: [x64, arm64]
+        - type: deb
+          arch: [x64]
+        - type: windows-zip
+          arch: [x64]
+        - type: exe-setup
+          arch: [x64]
+        - type: apk
+
+android:
+  signing:
+    keystore:
+      from: env
+      name: ANDROID_KEYSTORE_BASE64
+      encoding: base64
+    storePassword:
+      from: env
+      name: ANDROID_SIGNING_STORE_PASS
+    keyAlias: android
+    keyPassword:
+      from: env
+      name: ANDROID_SIGNING_KEY_PASS

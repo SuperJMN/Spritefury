@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.5.2">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Spritefury.Arena.Godot</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Spritefury.Arena.Game\Spritefury.Arena.Game.csproj" />
+  </ItemGroup>
+
+</Project>

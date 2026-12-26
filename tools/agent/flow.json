@@ -1,0 +1,19 @@
+{
+  "project": "Spritefury Arena",
+  "slug": "spritefury-arena",
+  "gate": "dotnet build Spritefury.Arena.slnx -c Release --nologo && dotnet test Spritefury.Arena.slnx -c Release --nologo --no-build --blame-hang-timeout 5m --blame-hang-dump-type none",
+  "branch": "master",
+  "language": "Spanish",
+  "gate_env": {
+    "LC_ALL": "C",
+    "MSBUILDDISABLENODEREUSE": "1"
+  },
+  "production": {
+    "paths": [
+      "src"
+    ],
+    "extensions": [
+      ".cs"
+    ]
+  }
+}
