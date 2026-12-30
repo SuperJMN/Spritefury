@@ -1,4 +1,5 @@
 using Godot;
+using Spritefury.Arena.Game.Tower;
 using Spritefury.Arena.Godot.UI;
 
 namespace Spritefury.Arena.Godot.Tower;

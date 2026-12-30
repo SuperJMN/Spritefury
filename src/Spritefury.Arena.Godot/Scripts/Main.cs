@@ -33,7 +33,7 @@ public enum ArenaScreen
 public partial class Main : Control
 {
     private readonly Stack<ArenaScreen> navigationStack = new();
-    private readonly TowerSaveStore towerSaveStore = TowerSaveStore.CreateDefault();
+    private readonly TowerSaveStore towerSaveStore = GodotTowerSaves.Open();
     private readonly List<TowerSavedGame> towerSaves = [];
 
     private ArenaSettings settings = ArenaSettings.CreateDefault();

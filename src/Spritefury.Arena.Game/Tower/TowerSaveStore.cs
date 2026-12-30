@@ -2,12 +2,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Godot;
 using Spritefury.Arena.Game.Battle;
 using Spritefury.Arena.Game.Packs;
-using Spritefury.Arena.Game.Tower;
 
-namespace Spritefury.Arena.Godot.Tower;
+namespace Spritefury.Arena.Game.Tower;
 
 public enum TowerBattleDifficulty
 {
@@ -195,21 +193,21 @@ public sealed class TowerSavedGame
 }
 
 /// <summary>
-/// Persists Tower runs using the exact same JSON v1 schema as the Avalonia host so existing saves carry over seamlessly.
+/// Persists Tower runs as JSON v1, shared by every Arena host so a save means the same in all of them.
 /// </summary>
 public sealed class TowerSaveStore
 {
     private const int CurrentFormatVersion = 1;
     private static readonly JsonSerializerOptions JsonOptions = CreateJsonOptions();
     private readonly string rootDirectory;
+    private readonly Action<string>? warn;
 
-    public TowerSaveStore(string rootDirectory)
+    public TowerSaveStore(string rootDirectory, Action<string>? warn = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rootDirectory);
         this.rootDirectory = rootDirectory;
+        this.warn = warn;
     }
-
-    public static TowerSaveStore CreateDefault() => new(ResolveDefaultRoot());
 
     public IReadOnlyList<TowerSavedGame> Load(string packRoot, LoadedPackSession session)
     {
@@ -235,7 +233,7 @@ public sealed class TowerSaveStore
         }
         catch (Exception exception) when (IsRecoverable(exception))
         {
-            GD.PushWarning($"Could not load tower saves from '{path}': {exception.Message}");
+            warn?.Invoke($"Could not load tower saves from '{path}': {exception.Message}");
             return [];
         }
     }
@@ -428,23 +426,6 @@ public sealed class TowerSaveStore
 
     private static string HashKey(string value) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
-
-    private static string ResolveDefaultRoot()
-    {
-        if (OS.HasFeature("mobile"))
-        {
-            return Path.Combine(OS.GetUserDataDir(), "tower-saves");
-        }
-
-        var localAppData = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
-        if (string.IsNullOrWhiteSpace(localAppData))
-        {
-            localAppData = OS.GetUserDataDir();
-        }
-
-        // The game's former name: existing saves live here.
-        return Path.Combine(localAppData, "SuppaBattle.Arena", "tower-saves");
-    }
 
     private static bool IsRecoverable(Exception exception) =>
         exception is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or NotSupportedException or InvalidOperationException or ArgumentException;
