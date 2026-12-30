@@ -42,6 +42,20 @@ public sealed record BandMenu(string Title, string Subtitle, IReadOnlyList<BandR
     };
 }
 
+/// <summary>Names to look for by typing. The band filters them by itself, so that each letter answers at once.</summary>
+public sealed record BandSearch(string Title, IReadOnlyList<BandRow> Rows, Action? Back) : BandScreen(Back)
+{
+    public override IReadOnlyList<Action?> Actions => Rows.Select(x => x.Choose).ToArray();
+
+    public override JsonObject ToJson() => new()
+    {
+        ["v"] = "k",
+        ["t"] = Title,
+        ["b"] = Back is null ? 0 : 1,
+        ["l"] = new JsonArray(Rows.Select(x => (JsonNode)new JsonArray(x.Label, x.Icon)).ToArray()),
+    };
+}
+
 /// <summary>A technique or button of the battle screen. A null <see cref="Color"/> makes it a plain button.</summary>
 public sealed record BandBattleAction(string Label, string? Color, string Detail, Action? Choose);
 

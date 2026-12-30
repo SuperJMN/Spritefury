@@ -56,6 +56,11 @@ const responder = async p => {
 await responder({v: 'm', r: 1, t: 'Menú', s: '', b: 0, l: [['Jugar', 'Ya', '', 1]]})
 assert.ok(textos().includes('Jugar'))
 vm.elegir(0)
+await responder({v: 'k', r: 2, t: 'Equipo', b: 1, l: [['Ana', 'a'], ['Blas', 'b']]})
+vm.teclear('b')
+assert.ok(textos().includes('ñ') && textos().includes('Blas') && !textos().includes('Ana'))
+vm.tocar(vm.hallados[0])
+assert.equal(enviados.at(-1).a, 1)
 await responder({v: 'b', r: 2, p: ['a', 'Ana', 50, 9, 9, ''], f: ['b', 'Blas', 50, 9, 9, ''], e: [], t: '¿Qué hará Ana?', g: '', b: 1,
   l: [['Golpe', '#4D5468', '5/5', 1], ['Más', '', '', 1]]})
 assert.ok(textos().includes('Golpe') && textos().includes('Ana'))
@@ -69,4 +74,4 @@ for (const efecto of ['#FF0000', ...efectos]) {
   assert.ok(textos().includes('Fin'), `el turno con ${efecto} no termina`)
 }
 relojes.forEach(clearTimeout)
-console.log(`La página compilada arranca, pinta el menú y juega un turno con cada uno de sus ${efectos.length} efectos`)
+console.log(`La página compilada arranca, pinta el menú, busca y juega un turno con cada uno de sus ${efectos.length} efectos`)

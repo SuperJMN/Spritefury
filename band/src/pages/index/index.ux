@@ -19,6 +19,29 @@
         <text class="salir" @click="salir">Salir</text>
       </div>
     </div>
+    <div elif="{{ vista === 'k' }}" class="pantalla">
+      <div class="consulta">
+        <text class="escrito" style="color:{{ escrito ? '#ffffff' : '#7d879d' }};">{{ escrito || 'Buscar…' }}</text>
+        <div class="borrar" @click="borrar"><text class="borrarTexto">Borrar</text></div>
+      </div>
+      <text class="cuantos">{{ cuantos }}</text>
+      <list class="hallados">
+        <list-item for="{{ hallados }}" type="hallado" class="hueco" style="height:{{ $item.hueco }};">
+          <div class="tarjeta" style="height:{{ $item.alto }};background-color:{{ $item.fondo }};" @click="tocar($item)">
+            <image if="{{ $item.icono }}" class="icono" src="{{ $item.icono }}"></image>
+            <text class="hallado" style="width:{{ $item.ancho }};">{{ $item.titulo }}</text>
+          </div>
+        </list-item>
+      </list>
+      <scroll id="teclado" class="teclado" scroll-x="true" @scroll="arrastrar">
+        <div class="teclas">
+          <div for="{{ fila in teclas }}" class="teclasFila">
+            <div for="{{ letra in fila }}" class="tecla" @click="teclear(letra)"><text class="letra">{{ letra }}</text></div>
+          </div>
+        </div>
+      </scroll>
+      <text class="volver" @click="volver">Volver</text>
+    </div>
     <div elif="{{ vista === 'b' }}" class="combate">
       <image if="{{ fondo }}" class="fondo" src="{{ fondo }}"></image>
       <div class="caja rival">
@@ -85,13 +108,15 @@ import router from '@system.router'
 import {crearCliente} from '../../common/cliente'
 import {PASO, FICHAS, SUELO, vidaColor, luchador, crearTurno, crearEstados, escenario} from '../../common/escena'
 import {filas} from '../../common/menu'
+import {TECLAS, limpiar, buscar} from '../../common/buscador'
 import {SPRITES, FONDOS, EFECTOS, TALLAS} from '../../common/dibujos'
-let enlace, cliente, reloj, pantalla, luchadores, turno, rapido, vistos, ultimoGesto = 0
+let enlace, cliente, reloj, pantalla, luchadores, turno, rapido, vistos, nombres, ultimoGesto = 0, ultimoArrastre = 0
 const LADOS = [{letra: 'b', p: 'm', barra: 94}, {letra: 'f', p: 'r', barra: 126}]
 export default {
   private: {
     vista: '', aviso: 'Conectando…', parado: false, corte: '',
     titulo: '', subtitulo: '', filas: [], vuelta: false,
+    teclas: TECLAS, escrito: '', cuantos: '', hallados: [],
     fondo: '', mensaje: '', ocupado: false, botones: [], unico: null, opciones: [],
     rNombre: '', rNivel: '', rVida: 0, rColor: '#48e07a', rEstado: '', rx: 0, ry: 0, rw: 1, rh: 1, ro: 1, rImagenes: [],
     mNombre: '', mPuntos: '', mVida: 0, mColor: '#48e07a', mEstado: '', mx: 0, my: 0, mw: 1, mh: 1, mo: 1, mImagenes: [],
@@ -136,6 +161,18 @@ export default {
   },
   tocar(fila) { if (fila.tocable) this.elegir(fila.i) },
   pulsar(boton) { if (boton.activo) this.elegir(boton.i) },
+  teclear(letra) { this.consultar(this.escrito + letra) },
+  borrar() { this.consultar(this.escrito.slice(0, -1)) },
+  consultar(texto) {
+    if (this.ocupado) return
+    const encontrados = buscar(nombres, texto)
+    this.escrito = texto
+    this.cuantos = !texto ? 'Arrastra el teclado' : encontrados.total === 1 ? '1 resultado' : encontrados.total + ' resultados'
+    const posiciones = encontrados.primeras
+    this.hallados = filas(posiciones.map(i => [pantalla.l[i][0], '', pantalla.l[i][1], 0]), SPRITES)
+      .map((x, i) => Object.assign(x, {i: posiciones[i]}))
+  },
+  arrastrar() { ultimoArrastre = Date.now() },
   mostrar(nueva) {
     this.corte = ''
     pantalla = nueva
@@ -150,6 +187,16 @@ export default {
       this.filas = []
       const listas = filas(nueva.l, SPRITES)
       setTimeout(() => { if (pantalla === nueva) this.filas = listas }, 20)
+      return
+    }
+    if (nueva.v === 'k') {
+      this.parar()
+      this.ocupado = false
+      nombres = nueva.l.map(x => limpiar(x[0]))
+      this.consultar('')
+      this.vista = 'k'
+      // Empieza por el centro, para que cualquier letra quede a un solo gesto.
+      setTimeout(() => { try { this.$element('teclado').scrollTo({left: 184, behavior: 'instant'}) } catch (e) {} }, 60)
       return
     }
     this.parar()
@@ -248,7 +295,8 @@ export default {
   parar() { clearInterval(reloj); turno = null },
   volver() { this.elegir(-1) },
   gesto() {
-    if (Date.now() - ultimoGesto < 400) return
+    // Arrastrar el teclado hacia la derecha no es volver atrás.
+    if (Date.now() - ultimoGesto < 400 || Date.now() - ultimoArrastre < 700) return
     ultimoGesto = Date.now()
     if (pantalla && !this.corte && (pantalla.v === 'b' || pantalla.b === 1)) this.volver()
     else this.salir()
@@ -290,6 +338,18 @@ function clara(color) {
 .pie {width:190px;height:40px;margin-top:4px;justify-content:center;}
 .volver, .salir {width:84px;height:40px;color:#ffcf33;font-size:19px;font-weight:bold;text-align:center;}
 .salir {color:#9fb0d0;}
+.consulta {width:186px;height:42px;margin-top:28px;padding-left:12px;border-radius:21px;background-color:#191e2b;align-items:center;}
+.escrito {width:102px;height:28px;font-size:21px;font-weight:bold;lines:1;text-overflow:ellipsis;}
+.borrar {width:66px;height:42px;align-items:center;justify-content:center;}
+.borrarTexto {color:#ffcf33;font-size:17px;font-weight:bold;}
+.cuantos {width:180px;height:20px;margin-top:3px;color:#9fb0d0;font-size:14px;text-align:center;}
+.hallados {width:204px;height:172px;}
+.teclado {width:212px;height:204px;}
+.teclas {width:580px;height:204px;flex-direction:column;}
+.teclasFila {width:580px;height:68px;justify-content:center;}
+.tecla {width:54px;height:62px;margin-left:2px;margin-right:2px;margin-top:3px;border-radius:14px;background-color:#26304a;align-items:center;justify-content:center;}
+.letra {color:#ffffff;font-size:28px;font-weight:bold;}
+.hallado {height:26px;color:#ffffff;font-size:18px;font-weight:bold;lines:1;text-overflow:ellipsis;}
 .combate {width:212px;height:520px;}
 .fondo {position:absolute;left:0px;top:0px;width:212px;height:286px;}
 .caja {position:absolute;padding-left:7px;padding-top:4px;flex-direction:column;background-color:#101626;border-radius:12px;}

@@ -13,6 +13,8 @@ public sealed class BandGameTests : IDisposable
         var weak = """ "stats": { "hp": 20, "attack": 1, "defense": 0, "speed": 2 }, "techniqueIds": [ "jab" ]""";
         var strong = """ "stats": { "hp": 100, "attack": 120, "defense": 50, "speed": 30 }, "techniqueIds": [ "jab" ]""";
         Directory.CreateDirectory(Pack);
+        var crowd = string.Join(",", Enumerable.Range(1, 10).Select(i =>
+            $$"""{ "id": "extra-{{i}}", "displayName": "Extra {{i}}", "affinityIds": [ "neutral" ], {{weak}} }"""));
         File.WriteAllText(Path.Combine(Pack, "pack.json"), $$"""
         {
           "id": "arena-band",
@@ -35,7 +37,8 @@ public sealed class BandGameTests : IDisposable
               { "id": "c", "displayName": "Cleo", "affinityIds": [ "neutral" ], {{strong}} },
               { "id": "d", "displayName": "Dora", "affinityIds": [ "neutral" ], {{weak}} },
               { "id": "e", "displayName": "Eloy", "affinityIds": [ "neutral" ], {{weak}} },
-              { "id": "f", "displayName": "Fina", "affinityIds": [ "neutral" ], {{weak}} }
+              { "id": "f", "displayName": "Fina", "affinityIds": [ "neutral" ], {{weak}} },
+              {{crowd}}
             ]
           },
           "presentation": {
@@ -76,6 +79,37 @@ public sealed class BandGameTests : IDisposable
 
         Assert.Equal("b", (string?)band.Screen["p"]![0]);
         Assert.Contains(band.Events, x => (string?)x[0] == "s" && (int?)x[1] == 0 && (string?)x[2]![0] == "b");
+    }
+
+    [Fact]
+    public void A_combatant_beyond_the_first_page_can_be_searched_and_picked()
+    {
+        var band = new Band(Open());
+        band.Choose("Batalla rápida");
+        band.Choose("3 vs 3 · mi equipo");
+
+        band.Choose("Buscar");
+        Assert.Equal("k", (string?)band.Screen["v"]);
+        band.Choose("Extra 10");
+        band.Choose("Ana");
+        band.Choose("Blas");
+        band.Choose("¡Empezar!");
+
+        Assert.Equal("extra-10", (string?)band.Screen["p"]![0]);
+    }
+
+    [Fact]
+    public void Leaving_the_search_returns_to_the_same_page()
+    {
+        var band = new Band(Open());
+        band.Choose("Combatientes");
+        band.Choose("Ver más");
+        var page = band.Screen["l"]!.ToJsonString();
+
+        band.Choose("Buscar");
+        band.Send((int)band.Screen["r"]!, -1);
+
+        Assert.Equal(page, band.Screen["l"]!.ToJsonString());
     }
 
     [Fact]

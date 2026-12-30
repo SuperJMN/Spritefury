@@ -11,7 +11,7 @@ namespace Spritefury.Arena.Band;
 /// </summary>
 public sealed partial class BandGame
 {
-    private const int PageSize = 8;
+    private const int PageSize = 12;
     private readonly LoadedPackSession session;
     private readonly string packRoot;
     private readonly TowerSaveStore saves;
@@ -63,10 +63,18 @@ public sealed partial class BandGame
     {
         var pages = Math.Max(1, (rows.Count + PageSize - 1) / PageSize);
         page = Math.Clamp(page, 0, pages - 1);
-        var visible = fixedRows.Concat(rows.Skip(page * PageSize).Take(PageSize)).ToList();
+        var visible = fixedRows.ToList();
+        var eligible = rows.Where(x => x.Choose is not null && x.Style != BandRowStyle.Selected).ToArray();
+        if (pages > 1 && eligible.Length > 0)
+        {
+            visible.Add(new BandRow("Buscar", $"Escribe el nombre · {eligible.Length}", Style: BandRowStyle.Primary,
+                Choose: () => Show(new BandSearch(title, eligible, () => turnTo(page)))));
+        }
+
+        visible.AddRange(rows.Skip(page * PageSize).Take(PageSize));
         if (page + 1 < pages)
         {
-            visible.Add(new BandRow("Ver más", $"Página {page + 1} de {pages}", Choose: () => turnTo(page + 1)));
+            visible.Add(new BandRow("Ver más", $"Quedan {rows.Count - ((page + 1) * PageSize)}", Choose: () => turnTo(page + 1)));
         }
 
         if (page > 0)
@@ -116,7 +124,8 @@ public sealed partial class BandGame
             picked.Count == size
                 ? new BandRow("¡Empezar!", string.Join(", ", picked.Select(x => NameOf(x.ArchetypeId))), Style: BandRowStyle.Primary,
                     Choose: () => start(new BattleTeamSetup("player", picked)))
-                : BandRow.Info($"Elegidos: {picked.Count} de {size}", "El primero sale de titular"),
+                : BandRow.Info($"Elegidos: {picked.Count} de {size}",
+                    picked.Count == 0 ? "El primero sale de titular" : string.Join(", ", picked.Select(x => NameOf(x.ArchetypeId)))),
             new("Al azar", "", Choose: () => Again(RandomTeam("player", size, []).Members, page)),
         };
         var rows = session.Combatants.Select(option =>
