@@ -59,5 +59,14 @@ vm.elegir(0)
 await responder({v: 'b', r: 2, p: ['a', 'Ana', 50, 9, 9, ''], f: ['b', 'Blas', 50, 9, 9, ''], e: [], t: '¿Qué hará Ana?', g: '', b: 1,
   l: [['Golpe', '#4D5468', '5/5', 1], ['Más', '', '', 1]]})
 assert.ok(textos().includes('Golpe') && textos().includes('Ana'))
+// Un turno con cada efecto del pack: así se comprueba que están todas sus imágenes.
+const efectos = Object.keys(JSON.parse(/EFECTOS=(\{.*?\})/.exec(readFileSync(copia, 'utf8'))[1].replace(/([{,])([\w-]+):/g, '$1"$2":')))
+for (const efecto of ['#FF0000', ...efectos]) {
+  vm.elegir(0)
+  enlace.onmessage({data: {id: enviados.at(-1).id, n: 0, k: 1, d: JSON.stringify({v: 'b', r: 3, p: ['a', 'Ana', 50, 9, 9, ''], f: ['b', 'Blas', 50, 5, 9, ''],
+    e: [['c', 3, `x0,0,1,9,-9,1;h1,0,3,FF0000,70;f0,3,FF0000,70;p${efecto},0,3,10,20,110,120,0,0,0,40`], ['h', 1, 5]], w: [], t: 'Fin', g: '', b: 1, l: [['Golpe', '#4D5468', '', 1]]})}})
+  for (let i = 0; i < 40 && !textos().includes('Fin'); i++) await new Promise(r => setTimeout(r, 25))
+  assert.ok(textos().includes('Fin'), `el turno con ${efecto} no termina`)
+}
 relojes.forEach(clearTimeout)
-console.log('La página compilada arranca, pinta el menú y pinta un combate')
+console.log(`La página compilada arranca, pinta el menú y juega un turno con cada uno de sus ${efectos.length} efectos`)

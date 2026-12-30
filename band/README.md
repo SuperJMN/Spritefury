@@ -18,10 +18,12 @@ La pulsera pide `{id, r, a}`: elegir la posición `a` de la pantalla `r`. `a = -
 
 ```bash
 BAND_SIGN=… ANDROID_HOME=… JAVA_HOME=… band/apk
-BAND_SIGN=… BAND_TOOLS=… band/compilar CARPETA_DEL_PACK
+BAND_SIGN=… BAND_TOOLS=… band/compilar CARPETA_DE_PACK…
 ```
 
-El APK no incluye ningún pack: se elige en el móvil. El RPK contiene los dibujos del pack indicado, así que queda en `artifacts/`, fuera del repositorio, y solo debe compartirse si la licencia del pack lo permite. Los dibujos se buscan en `assets/*/COMBATIENTE/`, con `front-anim.anim.json`, `back-anim.anim.json` e `icon.png`. Un combatiente sin dibujos se puede jugar igual, pero no se ve.
+El APK no incluye ningún pack: se elige en el móvil. El RPK contiene los dibujos del pack indicado, así que queda en `artifacts/`, fuera del repositorio, y solo debe compartirse si la licencia del pack lo permite. Los dibujos salen de los recursos que declara cada `pack.json`: los de los combatientes (`…-front`, `…-back` y `…-icon`, animados o fijos), los fondos y las imágenes que nombran las animaciones. Para un pack que se apoya en otro, se indican las dos carpetas.
+
+Las coreografías también son las del pack. El móvil las traduce a trazos sencillos en `BandChoreography`, que declara lo que la pulsera no sabe hacer; donde el pack usa `featureGate`, se toma su alternativa. No se dibujan los giros, los cambios de tamaño ni los sombreadores sin alternativa, y de las ráfagas se ven como mucho cuatro partículas a la vez. Si un ataque queda pobre, se corrige en el pack con una alternativa mejor.
 
 Pruebas de la app de la pulsera: `cd band && npm test`.
 

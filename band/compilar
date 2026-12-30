@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Compila la app de la pulsera con los dibujos de un pack. El RPK lleva arte del pack: no se versiona ni se publica.
-# Uso: band/compilar CARPETA_DEL_PACK
+# Uso: band/compilar CARPETA_DE_PACK…
 # BAND_TOOLS: carpeta con node_modules/.bin/aiot. BAND_SIGN: carpeta con private.pem y certificate.pem.
 set -euo pipefail
-pack=$(cd "$1" && pwd)
+: "${1:?}"
+packs=()
+for x in "$@"; do packs+=("$(cd "$x" && pwd)"); done
 here=$(cd "$(dirname "$0")" && pwd)
 : "${BAND_TOOLS:?}" "${BAND_SIGN:?}"
 out="$here/../artifacts/band"
@@ -12,7 +14,7 @@ stage=$(mktemp -d "$out/obra.XXXXXXXX")
 trap 'rm -r -- "$stage"' EXIT
 mkdir -p "$stage/sign/release"
 cp -R "$here/src" "$here/package.json" "$stage/"
-python3 "$here/dibujos.py" "$pack" "$stage/src/common"
+python3 "$here/dibujos.py" "$stage/src/common" "${packs[@]}"
 install -m 600 "$BAND_SIGN"/*.pem "$stage/sign/release/"
 (cd "$stage" && "$BAND_TOOLS/node_modules/.bin/aiot" release)
 # El toolkit puede devolver 0 aunque falle: solo vale el archivo recién creado.

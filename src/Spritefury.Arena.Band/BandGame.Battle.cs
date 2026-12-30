@@ -23,7 +23,7 @@ public sealed partial class BandGame
         var battle = start.Battle;
         // The opening is already applied, so it plays from the state its first frame shows.
         var events = battle.OpeningPlayback is { PlaybackFrames: [var first, ..] } opening
-            ? BandBattleEvents.From(session, first.State, opening)
+            ? BandBattleEvents.From(first.State, opening)
             : [];
         ShowBattle(start, events);
     }
@@ -61,14 +61,14 @@ public sealed partial class BandGame
             buttons.Add(new BandBattleAction("Más", null, "", () => ShowBattleMenu(start)));
         }
 
-        Show(new BandBattle(state.Player, state.Enemy, events, prompt, buttons, start.Background, () => ShowBattleMenu(start)));
+        Show(new BandBattle(state.Player, state.Enemy, events, BandBattleEvents.Statuses(session, state), prompt, buttons, start.Background, () => ShowBattleMenu(start)));
     }
 
     private void Play(BattleStart start, BattleCommand command)
     {
         var before = start.Battle.ScreenState;
         var playback = start.Battle.ChooseCommand(command);
-        ShowBattle(start, BandBattleEvents.From(session, before, playback));
+        ShowBattle(start, BandBattleEvents.From(before, playback));
     }
 
     private void ShowSwitch(BattleStart start)

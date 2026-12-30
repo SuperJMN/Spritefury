@@ -37,6 +37,11 @@ public sealed class BandGameTests : IDisposable
               { "id": "e", "displayName": "Eloy", "affinityIds": [ "neutral" ], {{weak}} },
               { "id": "f", "displayName": "Fina", "affinityIds": [ "neutral" ], {{weak}} }
             ]
+          },
+          "presentation": {
+            "animations": [
+              { "id": "jab", "root": { "kind": "flash", "target": "target", "color": "#112233", "durationMs": 200 } }
+            ]
           }
         }
         """);
@@ -71,6 +76,17 @@ public sealed class BandGameTests : IDisposable
 
         Assert.Equal("b", (string?)band.Screen["p"]![0]);
         Assert.Contains(band.Events, x => (string?)x[0] == "s" && (int?)x[1] == 0 && (string?)x[2]![0] == "b");
+    }
+
+    [Fact]
+    public void A_turn_carries_the_choreography_its_pack_gives_to_the_technique()
+    {
+        var band = new Band(Open());
+        StartQuickBattle(band);
+
+        band.Choose("Golpe \"ñ\"");
+
+        Assert.Contains(band.Events, x => (string?)x[0] == "c" && ((string)x[2]!).Contains("112233"));
     }
 
     [Fact]

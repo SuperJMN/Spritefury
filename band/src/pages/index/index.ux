@@ -26,13 +26,23 @@
         <div class="barra"><div class="vida" style="width:{{ rVida }}px;background-color:{{ rColor }};"></div></div>
       </div>
       <text if="{{ rEstado }}" class="estado estadoRival">{{ rEstado }}</text>
+      <div if="{{ rHalo }}" class="halo haloRival" style="background-color:{{ rHalo }};opacity:{{ rBrillo }};"></div>
       <div class="cuerpo" style="left:{{ rx }}px;top:{{ ry }}px;width:{{ rw }}px;height:{{ rh }}px;opacity:{{ ro }};">
         <image-animator if="{{ rImagenes.length }}" images="{{ rImagenes }}" duration="1000ms" iteration="infinite" fixedsize="true" style="width:{{ rw }}px;height:{{ rh }}px;"></image-animator>
       </div>
+      <div if="{{ mHalo }}" class="halo haloMio" style="background-color:{{ mHalo }};opacity:{{ mBrillo }};"></div>
       <div class="cuerpo" style="left:{{ mx }}px;top:{{ my }}px;width:{{ mw }}px;height:{{ mh }}px;opacity:{{ mo }};">
         <image-animator if="{{ mImagenes.length }}" images="{{ mImagenes }}" duration="1000ms" iteration="infinite" fixedsize="true" style="width:{{ mw }}px;height:{{ mh }}px;"></image-animator>
       </div>
-      <image if="{{ fx }}" class="efecto" src="{{ fx }}" style="left:{{ fxx }}px;top:{{ fxy }}px;"></image>
+      <image if="{{ faDibujo }}" class="ficha" src="{{ faDibujo }}" style="left:{{ fax }}px;top:{{ fay }}px;width:{{ faw }}px;height:{{ faw }}px;opacity:{{ fao }};"></image>
+      <div if="{{ faColor }}" class="ficha" style="left:{{ fax }}px;top:{{ fay }}px;width:{{ faw }}px;height:{{ faw }}px;border-radius:{{ faw / 2 }}px;background-color:{{ faColor }};opacity:{{ fao }};"></div>
+      <image if="{{ fbDibujo }}" class="ficha" src="{{ fbDibujo }}" style="left:{{ fbx }}px;top:{{ fby }}px;width:{{ fbw }}px;height:{{ fbw }}px;opacity:{{ fbo }};"></image>
+      <div if="{{ fbColor }}" class="ficha" style="left:{{ fbx }}px;top:{{ fby }}px;width:{{ fbw }}px;height:{{ fbw }}px;border-radius:{{ fbw / 2 }}px;background-color:{{ fbColor }};opacity:{{ fbo }};"></div>
+      <image if="{{ fcDibujo }}" class="ficha" src="{{ fcDibujo }}" style="left:{{ fcx }}px;top:{{ fcy }}px;width:{{ fcw }}px;height:{{ fcw }}px;opacity:{{ fco }};"></image>
+      <div if="{{ fcColor }}" class="ficha" style="left:{{ fcx }}px;top:{{ fcy }}px;width:{{ fcw }}px;height:{{ fcw }}px;border-radius:{{ fcw / 2 }}px;background-color:{{ fcColor }};opacity:{{ fco }};"></div>
+      <image if="{{ fdDibujo }}" class="ficha" src="{{ fdDibujo }}" style="left:{{ fdx }}px;top:{{ fdy }}px;width:{{ fdw }}px;height:{{ fdw }}px;opacity:{{ fdo }};"></image>
+      <div if="{{ fdColor }}" class="ficha" style="left:{{ fdx }}px;top:{{ fdy }}px;width:{{ fdw }}px;height:{{ fdw }}px;border-radius:{{ fdw / 2 }}px;background-color:{{ fdColor }};opacity:{{ fdo }};"></div>
+      <div if="{{ campo }}" class="campo" style="background-color:{{ campo }};opacity:{{ campoBrillo }};"></div>
       <div class="caja mia">
         <div class="nombres corta"><text class="nombre nombreMio">{{ mNombre }}</text></div>
         <div class="barra corta"><div class="vida" style="width:{{ mVida }}px;background-color:{{ mColor }};"></div></div>
@@ -73,10 +83,10 @@ import interconnect from '@system.interconnect'
 import app from '@system.app'
 import router from '@system.router'
 import {crearCliente} from '../../common/cliente'
-import {PASO, SUELO, vidaColor, luchador, inicio, duracion, avanzar} from '../../common/escena'
+import {PASO, FICHAS, SUELO, vidaColor, luchador, crearTurno, crearEstados, escenario} from '../../common/escena'
 import {filas} from '../../common/menu'
-import {SPRITES, FONDOS, EFECTOS} from '../../common/dibujos'
-let enlace, cliente, reloj, pantalla, luchadores, cola, paso, memoria, rapido, vistos, ultimoGesto = 0
+import {SPRITES, FONDOS, EFECTOS, TALLAS} from '../../common/dibujos'
+let enlace, cliente, reloj, pantalla, luchadores, turno, rapido, vistos, ultimoGesto = 0
 const LADOS = [{letra: 'b', p: 'm', barra: 94}, {letra: 'f', p: 'r', barra: 126}]
 export default {
   private: {
@@ -85,12 +95,15 @@ export default {
     fondo: '', mensaje: '', ocupado: false, botones: [], unico: null, opciones: [],
     rNombre: '', rNivel: '', rVida: 0, rColor: '#48e07a', rEstado: '', rx: 0, ry: 0, rw: 1, rh: 1, ro: 1, rImagenes: [],
     mNombre: '', mPuntos: '', mVida: 0, mColor: '#48e07a', mEstado: '', mx: 0, my: 0, mw: 1, mh: 1, mo: 1, mImagenes: [],
-    fx: '', fxx: 0, fxy: 0
+    rHalo: '', rBrillo: 0, mHalo: '', mBrillo: 0, campo: '', campoBrillo: 0,
+    faDibujo: '', faColor: '', fax: 0, fay: 0, faw: 1, fao: 1,
+    fbDibujo: '', fbColor: '', fbx: 0, fby: 0, fbw: 1, fbo: 1,
+    fcDibujo: '', fcColor: '', fcx: 0, fcy: 0, fcw: 1, fco: 1,
+    fdDibujo: '', fdColor: '', fdx: 0, fdy: 0, fdw: 1, fdo: 1
   },
   onReady() {
     vistos = ['', '']
-    pantalla = luchadores = null
-    cola = []
+    pantalla = luchadores = turno = null
     cliente = crearCliente(
       (datos, fallo) => { try { enlace.send({data: datos, fail: fallo}) } catch (e) { fallo() } },
       {
@@ -118,7 +131,7 @@ export default {
     else { this.aviso = texto; this.parado = true }
   },
   elegir(posicion) {
-    if (!pantalla || this.corte || cola.length) return
+    if (!pantalla || this.corte || turno) return
     if (cliente.pedir(pantalla.r, posicion)) this.ocupado = true
   },
   tocar(fila) { if (fila.tocable) this.elegir(fila.i) },
@@ -139,44 +152,36 @@ export default {
       setTimeout(() => { if (pantalla === nueva) this.filas = listas }, 20)
       return
     }
-    luchadores = inicio(luchadores, nueva)
+    this.parar()
+    turno = crearTurno(luchadores, nueva)
+    luchadores = turno.luchadores
     this.fondo = nueva.g in FONDOS ? '/common/b' + FONDOS[nueva.g] + '.png' : ''
     this.vista = 'b'
-    this.pintar(0)
-    this.pintar(1)
-    cola = nueva.e.slice()
-    paso = 0
-    memoria = {}
     rapido = false
-    if (!cola.length) { this.descansar(); return }
+    if (!nueva.e.length) { this.descansar(); return }
+    this.pintar(turno.escena)
     this.ocupado = true
-    clearInterval(reloj)
     reloj = setInterval(() => this.tic(), PASO)
   },
   tic() {
-    const suceso = cola[0]
-    if (!suceso) { this.descansar(); return }
-    paso++
-    const r = avanzar(suceso, paso, luchadores, memoria, EFECTOS)
-    if (r.texto) { if (this.mensaje !== r.texto) this.mensaje = r.texto }
-    else this.pintar(suceso[1])
-    if (r.fx) {
-      this.fx = '/common/x-' + r.fx.nombre + '.png'
-      this.fxx = Math.round(r.fx.x)
-      this.fxy = Math.round(r.fx.y)
-    } else if (this.fx) this.fx = ''
-    if (paso >= duracion(suceso, rapido)) { cola.shift(); paso = 0 }
+    if (!turno.tic(rapido)) { this.descansar(); return }
+    this.poner('mensaje', turno.mensaje)
+    this.pintar(turno.escena)
   },
   // Deja la pantalla como dice el móvil, pase lo que pase con la animación.
   descansar() {
     this.parar()
     if (!pantalla || pantalla.v !== 'b') return
     luchadores = [luchador(pantalla.p), luchador(pantalla.f)]
-    luchadores.forEach((x, lado) => { if (x.hp <= 0) x.o = 0; this.pintar(lado) })
-    this.fx = ''
+    luchadores.forEach(x => { if (x.hp <= 0) x.o = 0 })
+    const escena = escenario()
+    this.pintar(escena)
     this.mensaje = pantalla.t
     this.ordenar(pantalla.l)
     this.ocupado = false
+    if (!pantalla.w || !pantalla.w.length) return
+    const estados = crearEstados(pantalla.w, luchadores, escena)
+    reloj = setInterval(() => { estados(); this.pintar(escena) }, PASO)
   },
   ordenar(lista) {
     const todos = lista.map((x, i) => ({
@@ -188,7 +193,37 @@ export default {
     this.unico = ataques.length ? null : resto[0]
     this.opciones = ataques.length ? resto : []
   },
-  pintar(lado) {
+  // Solo se toca lo que cambia: cada cambio obliga al reloj a redibujar.
+  poner(nombre, valor) { if (this[nombre] !== valor) this[nombre] = valor },
+  pintar(escena) {
+    this.pintarLuchador(0)
+    this.pintarLuchador(1)
+    LADOS.forEach((l, lado) => {
+      const halo = escena.halos[lado]
+      this.poner(l.p + 'Halo', halo ? halo.color : '')
+      if (halo) this.poner(l.p + 'Brillo', halo.o)
+    })
+    this.poner('campo', escena.campo ? escena.campo.color : '')
+    if (escena.campo) this.poner('campoBrillo', escena.campo.o)
+    for (let i = 0; i < FICHAS; i++) this.pintarFicha('f' + 'abcd'[i], escena.fichas[i])
+  },
+  pintarFicha(f, x) {
+    const punto = x && x.dibujo[0] === '#', efecto = x && !punto && EFECTOS[x.dibujo]
+    let lado = x ? x.lado : 0, dibujo = ''
+    if (efecto) {
+      lado = efecto[2] ? 212 : TALLAS.reduce((a, b) => Math.abs(b - lado) < Math.abs(a - lado) ? b : a)
+      dibujo = '/common/x' + efecto[0] + '-' + lado + '-' + Math.min(efecto[1] - 1, Math.floor(x.q * efecto[1])) + '.png'
+    }
+    if (punto || efecto) {
+      this.poner(f + 'x', Math.round(x.x - lado / 2))
+      this.poner(f + 'y', Math.round(x.y - lado / 2))
+      this.poner(f + 'w', lado)
+      this.poner(f + 'o', x.o)
+    }
+    this.poner(f + 'Dibujo', dibujo)
+    this.poner(f + 'Color', punto ? x.dibujo : '')
+  },
+  pintarLuchador(lado) {
     const x = luchadores[lado], l = LADOS[lado], s = SPRITES[x.id], p = l.p
     const w = s ? s[lado === 0 ? 3 : 1] : 1, h = s ? s[lado === 0 ? 4 : 2] : 1
     if (vistos[lado] !== x.id) {
@@ -199,18 +234,18 @@ export default {
       this[p + 'h'] = h
       this[p + 'Imagenes'] = imagenes
     }
-    this[p + 'x'] = Math.round(SUELO[lado].x - w / 2 + x.dx)
-    this[p + 'y'] = Math.round(SUELO[lado].y - h + x.dy)
-    this[p + 'o'] = x.o
-    this[p + 'Nombre'] = x.nombre
-    this[p + 'Estado'] = x.estado
-    this[p + 'Vida'] = x.hp > 0 ? Math.max(2, Math.round(l.barra * x.hp / x.max)) : 0
-    this[p + 'Color'] = vidaColor(x.hp, x.max)
-    if (lado === 0) this.mPuntos = x.hp + '/' + x.max
-    else this.rNivel = x.nivel ? 'Nv.' + x.nivel : ''
+    this.poner(p + 'x', Math.round(SUELO[lado].x - w / 2 + x.x + x.tiembla))
+    this.poner(p + 'y', Math.round(SUELO[lado].y - h + x.y))
+    this.poner(p + 'o', Math.round(x.o * 20) / 20)
+    this.poner(p + 'Nombre', x.nombre)
+    this.poner(p + 'Estado', x.estado)
+    this.poner(p + 'Vida', x.hp > 0 ? Math.max(2, Math.round(l.barra * x.hp / x.max)) : 0)
+    this.poner(p + 'Color', vidaColor(x.hp, x.max))
+    if (lado === 0) this.poner('mPuntos', x.hp + '/' + x.max)
+    else this.poner('rNivel', x.nivel ? 'Nv.' + x.nivel : '')
   },
   acelerar() { rapido = true },
-  parar() { clearInterval(reloj); cola = []; paso = 0 },
+  parar() { clearInterval(reloj); turno = null },
   volver() { this.elegir(-1) },
   gesto() {
     if (Date.now() - ultimoGesto < 400) return
@@ -220,7 +255,8 @@ export default {
   },
   swipe(e) { if (e.direction === 'right') this.gesto() },
   onBackPress() { this.gesto(); return true },
-  onHide() { if (cola && cola.length) this.descansar() },
+  onHide() { if (turno) this.descansar(); clearInterval(reloj) },
+  onShow() { if (pantalla && pantalla.v === 'b' && !turno && !this.ocupado) this.descansar() },
   onDestroy() {
     this.parar()
     if (cliente) cliente.cerrar()
@@ -271,7 +307,11 @@ function clara(color) {
 .estadoRival {left:42px;top:73px;width:130px;}
 .estadoMio {left:104px;top:199px;width:102px;}
 .cuerpo {position:absolute;}
-.efecto {position:absolute;width:72px;height:72px;}
+.ficha {position:absolute;}
+.halo {position:absolute;width:108px;height:108px;border-radius:54px;}
+.haloRival {left:88px;top:102px;}
+.haloMio {left:4px;top:182px;}
+.campo {position:absolute;left:0px;top:0px;width:212px;height:286px;}
 .toque {position:absolute;left:0px;top:0px;width:212px;height:334px;}
 .mensaje {position:absolute;left:8px;top:286px;width:196px;height:46px;color:#ffffff;font-size:16px;text-align:center;lines:2;text-overflow:ellipsis;}
 .mandos {position:absolute;left:4px;top:334px;width:204px;height:116px;flex-direction:column;align-items:center;}

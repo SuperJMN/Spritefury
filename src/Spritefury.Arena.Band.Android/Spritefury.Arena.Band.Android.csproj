@@ -9,8 +9,8 @@
     <RootNamespace>Spritefury.Arena.Band.Android</RootNamespace>
     <ApplicationId>com.superjmn.band.spritefury</ApplicationId>
     <ApplicationTitle>Spritefury Band</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.2.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
     <BandRuntimes Condition="'$(BandRuntimes)' == ''">android-arm64</BandRuntimes>
     <RuntimeIdentifiers>$(BandRuntimes)</RuntimeIdentifiers>
