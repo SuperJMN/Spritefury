@@ -1,7 +1,7 @@
 // Reproduce lo que manda el móvil: textos, relevos, vida y las coreografías del pack ya traducidas a trazos.
 // Aquí no se sabe nada de ataques ni de tipos: el formato de los trazos está en BandChoreography.cs.
 export const PASO = 50, FICHAS = 4
-export const SUELO = [{x: 58, y: 284}, {x: 142, y: 206}]
+export const SUELO = [{x: 58, y: 284}, {x: 142, y: 180}]
 const VIDA = 11, PAUSA = 16
 
 export function vidaColor(hp, max) {

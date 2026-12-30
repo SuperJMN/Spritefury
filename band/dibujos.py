@@ -13,7 +13,7 @@ out, packs = Path(sys.argv[1]), [Path(x) for x in sys.argv[2:]]
 FRAMES, STEP = 10, 2
 SCENE = (212, 286)
 # Hueco para cada lado: delante el rival, detrás el jugador.
-BOXES = {'front': (150, 140), 'back': (124, 112)}
+BOXES = {'front': (150, 110), 'back': (124, 112)}
 # Tamaños de los efectos; la pulsera usa el más cercano al que pide la coreografía.
 TALLAS = [16, 24, 40, 64, 88]
 CUADROS_EFECTO = 8
@@ -100,7 +100,7 @@ for name, portrait in sorted(combatants.items()):
         boxes = [f.getbbox() for f in chosen if f.getbbox()]
         area = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
         w, h = area[2] - area[0], area[3] - area[1]
-        factor = next((k for k in (2, 1.5, 1) if w * k <= width and h * k <= height), min(width / w, height / h))
+        factor = next((k for k in (2, 1.75, 1.5, 1.25, 1) if w * k <= width and h * k <= height), min(width / w, height / h))
         for i, frame in enumerate(chosen):
             image = enlarge(frame.crop(area), factor)
             save(image, f'{side[0]}{number}-{i}.png')

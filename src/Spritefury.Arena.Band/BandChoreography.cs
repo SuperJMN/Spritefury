@@ -42,7 +42,7 @@ public sealed class BandChoreography
         PresentationFeature.CameraTransforms,
     ];
 
-    private static readonly Point[] Centers = [new(58, 236), new(142, 156)];
+    private static readonly Point[] Centers = [new(58, 236), new(142, 130)];
 
     private readonly BattleVisualCue cue;
     private readonly int userSide;

@@ -1,8 +1,8 @@
 {
   "package": "com.superjmn.band.spritefury",
   "name": "Spritefury",
-  "versionName": "0.2.0",
-  "versionCode": 3,
+  "versionName": "0.2.1",
+  "versionCode": 4,
   "minPlatformVersion": 1200,
   "minAPILevel": 1,
   "icon": "/common/logo.png",

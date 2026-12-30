@@ -48,11 +48,11 @@
         <div class="nombres"><text class="nombre">{{ rNombre }}</text><text class="nivel">{{ rNivel }}</text></div>
         <div class="barra"><div class="vida" style="width:{{ rVida }}px;background-color:{{ rColor }};"></div></div>
       </div>
-      <text if="{{ rEstado }}" class="estado estadoRival">{{ rEstado }}</text>
       <div if="{{ rHalo }}" class="halo haloRival" style="background-color:{{ rHalo }};opacity:{{ rBrillo }};"></div>
       <div class="cuerpo" style="left:{{ rx }}px;top:{{ ry }}px;width:{{ rw }}px;height:{{ rh }}px;opacity:{{ ro }};">
         <image-animator if="{{ rImagenes.length }}" images="{{ rImagenes }}" duration="1000ms" iteration="infinite" fixedsize="true" style="width:{{ rw }}px;height:{{ rh }}px;"></image-animator>
       </div>
+      <text if="{{ rEstado }}" class="estado estadoRival">{{ rEstado }}</text>
       <div if="{{ mHalo }}" class="halo haloMio" style="background-color:{{ mHalo }};opacity:{{ mBrillo }};"></div>
       <div class="cuerpo" style="left:{{ mx }}px;top:{{ my }}px;width:{{ mw }}px;height:{{ mh }}px;opacity:{{ mo }};">
         <image-animator if="{{ mImagenes.length }}" images="{{ mImagenes }}" duration="1000ms" iteration="infinite" fixedsize="true" style="width:{{ mw }}px;height:{{ mh }}px;"></image-animator>
@@ -369,7 +369,7 @@ function clara(color) {
 .cuerpo {position:absolute;}
 .ficha {position:absolute;}
 .halo {position:absolute;width:108px;height:108px;border-radius:54px;}
-.haloRival {left:88px;top:102px;}
+.haloRival {left:88px;top:76px;}
 .haloMio {left:4px;top:182px;}
 .campo {position:absolute;left:0px;top:0px;width:212px;height:286px;}
 .toque {position:absolute;left:0px;top:0px;width:212px;height:334px;}
