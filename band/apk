@@ -11,6 +11,8 @@ out=artifacts/band
 mkdir -p "$out"
 # RUNTIMES="android-arm64;android-x64" añade el emulador.
 export BandRuntimes=${RUNTIMES:-android-arm64}
+# Una compilación incremental puede dejar la app sin su código nativo: se cierra al abrirla.
+rm -rf "$project/obj" "$project/bin"
 dotnet build "$project" -c Release --nologo -v q -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
