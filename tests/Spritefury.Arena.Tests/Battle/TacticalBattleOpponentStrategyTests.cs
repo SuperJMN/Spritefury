@@ -379,7 +379,7 @@ public sealed class TacticalBattleOpponentStrategyTests : IDisposable
     [Fact]
     public void Tower_difficulty_presets_map_to_four_distinct_ordered_ai_profiles()
     {
-        var profiles = Spritefury.Arena.Godot.Tower.TowerDifficultyOption.Presets
+        var profiles = TowerDifficultyOption.Presets
             .Select(option => Assert.IsType<TacticalBattleOpponentStrategy>(option.CreateStrategy()).Profile)
             .ToArray();
 
