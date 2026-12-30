@@ -16,5 +16,7 @@ python3 "$here/dibujos.py" "$pack" "$stage/src/common"
 install -m 600 "$BAND_SIGN"/*.pem "$stage/sign/release/"
 (cd "$stage" && "$BAND_TOOLS/node_modules/.bin/aiot" release)
 # El toolkit puede devolver 0 aunque falle: solo vale el archivo recién creado.
+python3 -m zipfile -e "$stage"/dist/*.release.*.rpk "$stage/revision"
+node "$here/comprobar.mjs" "$stage/revision"
 cp "$stage"/dist/*.release.*.rpk "$out/com.superjmn.band.spritefury.rpk"
 ls -l "$out/com.superjmn.band.spritefury.rpk"
