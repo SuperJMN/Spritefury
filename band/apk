@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Compila el motor para el móvil, firmado con el mismo certificado que SuppaBand. No incluye ningún pack.
+# Uso: BAND_SIGN=carpeta con private.pem y certificate.pem band/apk
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${BAND_SIGN:?}" "${ANDROID_HOME:?}" "${JAVA_HOME:?}"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/build-tools/36.0.0:$PATH"
+pkg=com.superjmn.band.spritefury
+project=src/Spritefury.Arena.Band.Android
+out=artifacts/band
+mkdir -p "$out"
+# RUNTIMES="android-arm64;android-x64" añade el emulador.
+export BandRuntimes=${RUNTIMES:-android-arm64}
+dotnet build "$project" -c Release --nologo -v q -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+zipalign -f -P 16 4 "$project/bin/Release/net10.0-android36.0/$pkg.apk" "$tmp/aligned.apk"
+(umask 077; openssl pkcs8 -topk8 -nocrypt -in "$BAND_SIGN/private.pem" -outform DER -out "$tmp/key.der")
+apksigner sign --key "$tmp/key.der" --cert "$BAND_SIGN/certificate.pem" --out "$out/$pkg.apk" "$tmp/aligned.apk"
+apksigner verify "$out/$pkg.apk"
+ls -l "$out/$pkg.apk"
