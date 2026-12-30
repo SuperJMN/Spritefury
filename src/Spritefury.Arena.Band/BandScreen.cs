@@ -51,6 +51,7 @@ public sealed record BandBattle(
     JsonArray Events,
     string Prompt,
     IReadOnlyList<BandBattleAction> Buttons,
+    string Background,
     Action? Back) : BandScreen(Back)
 {
     public override IReadOnlyList<Action?> Actions => Buttons.Select(x => x.Choose).ToArray();
@@ -62,6 +63,7 @@ public sealed record BandBattle(
         ["f"] = BandBattleEvents.Combatant(Enemy),
         ["e"] = Events.DeepClone(),
         ["t"] = Prompt,
+        ["g"] = Background,
         ["b"] = 1,
         ["l"] = new JsonArray(Buttons.Select(x => (JsonNode)new JsonArray(x.Label, x.Color ?? "", x.Detail, x.Choose is null ? 0 : 1)).ToArray()),
     };

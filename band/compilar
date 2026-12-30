@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Compila la app de la pulsera con los dibujos de un pack. El RPK lleva arte del pack: no se versiona ni se publica.
+# Uso: band/compilar CARPETA_DEL_PACK
+# BAND_TOOLS: carpeta con node_modules/.bin/aiot. BAND_SIGN: carpeta con private.pem y certificate.pem.
+set -euo pipefail
+pack=$(cd "$1" && pwd)
+here=$(cd "$(dirname "$0")" && pwd)
+: "${BAND_TOOLS:?}" "${BAND_SIGN:?}"
+out="$here/../artifacts/band"
+mkdir -p "$out"
+stage=$(mktemp -d "$out/obra.XXXXXXXX")
+trap 'rm -r -- "$stage"' EXIT
+mkdir -p "$stage/sign/release"
+cp -R "$here/src" "$here/package.json" "$stage/"
+python3 "$here/dibujos.py" "$pack" "$stage/src/common"
+install -m 600 "$BAND_SIGN"/*.pem "$stage/sign/release/"
+(cd "$stage" && "$BAND_TOOLS/node_modules/.bin/aiot" release)
+# El toolkit puede devolver 0 aunque falle: solo vale el archivo recién creado.
+cp "$stage"/dist/*.release.*.rpk "$out/com.superjmn.band.spritefury.rpk"
+ls -l "$out/com.superjmn.band.spritefury.rpk"

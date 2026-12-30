@@ -11,6 +11,7 @@ public sealed partial class BandGame
         BattleSession Battle,
         string Title,
         string LeaveWarning,
+        string Background,
         Action<BattleOutcomeKind> Finished,
         Action Abandoned)
     {
@@ -60,7 +61,7 @@ public sealed partial class BandGame
             buttons.Add(new BandBattleAction("Más", null, "", () => ShowBattleMenu(start)));
         }
 
-        Show(new BandBattle(state.Player, state.Enemy, events, prompt, buttons, () => ShowBattleMenu(start)));
+        Show(new BandBattle(state.Player, state.Enemy, events, prompt, buttons, start.Background, () => ShowBattleMenu(start)));
     }
 
     private void Play(BattleStart start, BattleCommand command)

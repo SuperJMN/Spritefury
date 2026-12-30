@@ -158,6 +158,7 @@ public sealed partial class BandGame
         BattleSession.Start(session, player, rival, seed: random.Next()),
         "Batalla rápida",
         "La batalla se perderá.",
+        session.BattleBackground?.Id ?? "",
         _ => ShowMenu("Batalla rápida", "¿Otra?",
         [
             new BandRow("Revancha", "Los mismos equipos", Style: BandRowStyle.Primary, Choose: () => StartQuickBattle(player, rival)),

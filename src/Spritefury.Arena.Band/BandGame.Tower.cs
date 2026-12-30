@@ -102,6 +102,7 @@ public sealed partial class BandGame
         var encounter = TowerRunService.BeginEncounter(save.Run, random.Next());
         var battle = BattleSession.Start(session, encounter.PlayerTeam, encounter.RivalTeam, save.Difficulty.CreateStrategy(), encounter.Seed);
         StartBattle(new BattleStart(battle, $"Planta {encounter.Run.Floor}", "Retrocederás un paso y perderás la racha.",
+            TowerBattlefieldResolver.Resolve(session, encounter.Run.Floor)?.AssetId ?? "",
             outcome => Resolve(ToTowerOutcome(outcome)), () => Resolve(TowerBattleOutcome.Forfeit)));
 
         void Resolve(TowerBattleOutcome outcome)
@@ -163,6 +164,7 @@ public sealed partial class BandGame
             bank > 0
                 ? $"Cobrarás {TowerSavedGame.FormatCoins(TowerTrainingService.GetDefeatPayout(bank))} de {TowerSavedGame.FormatCoins(bank)}."
                 : "Terminará sin recompensa.",
+            TowerBattlefieldResolver.ResolveTraining(session)?.AssetId ?? "",
             outcome => Resolve(ToTowerOutcome(outcome)), () => Resolve(TowerBattleOutcome.Forfeit)));
 
         void Resolve(TowerBattleOutcome outcome)
