@@ -22,6 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Spritefury.Arena.Band\Spritefury.Arena.Band.csproj" />
     <ProjectReference Include="..\..\src\Spritefury.Arena.Game\Spritefury.Arena.Game.csproj" />
     <ProjectReference Include="..\..\src\Spritefury.Arena.Godot\Spritefury.Arena.Godot.csproj" ExcludeAssets="analyzers" />
     <ProjectReference Include="..\..\external\SuppaBattle\src\SuppaBattle.Core\SuppaBattle.Core.csproj" />

@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Spritefury.Arena.Band/Spritefury.Arena.Band.csproj" />
     <Project Path="src/Spritefury.Arena.Game/Spritefury.Arena.Game.csproj" />
     <Project Path="src/Spritefury.Arena.Godot/Spritefury.Arena.Godot.csproj" />
   </Folder>

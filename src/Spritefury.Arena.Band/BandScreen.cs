@@ -1,0 +1,68 @@
+using System.Text.Json.Nodes;
+using Spritefury.Arena.Game.Battle;
+
+namespace Spritefury.Arena.Band;
+
+public enum BandRowStyle
+{
+    Normal,
+    Primary,
+    Disabled,
+    Selected,
+    Info,
+}
+
+/// <summary>One line of a screen. The band only knows its position; what it does stays on the phone.</summary>
+public sealed record BandRow(string Label, string Detail = "", string Icon = "", BandRowStyle Style = BandRowStyle.Normal, Action? Choose = null)
+{
+    public static BandRow Info(string label, string detail = "", string icon = "") => new(label, detail, icon, BandRowStyle.Info);
+
+    public static BandRow Disabled(string label, string detail = "", string icon = "") => new(label, detail, icon, BandRowStyle.Disabled);
+}
+
+/// <summary>What the band shows now. <see cref="Actions"/> are chosen by position and <see cref="Back"/> by the back gesture.</summary>
+public abstract record BandScreen(Action? Back)
+{
+    public abstract IReadOnlyList<Action?> Actions { get; }
+
+    public abstract JsonObject ToJson();
+}
+
+public sealed record BandMenu(string Title, string Subtitle, IReadOnlyList<BandRow> Rows, Action? Back) : BandScreen(Back)
+{
+    public override IReadOnlyList<Action?> Actions => Rows.Select(x => x.Choose).ToArray();
+
+    public override JsonObject ToJson() => new()
+    {
+        ["v"] = "m",
+        ["t"] = Title,
+        ["s"] = Subtitle,
+        ["b"] = Back is null ? 0 : 1,
+        ["l"] = new JsonArray(Rows.Select(x => (JsonNode)new JsonArray(x.Label, x.Detail, x.Icon, (int)x.Style)).ToArray()),
+    };
+}
+
+/// <summary>A technique or button of the battle screen. A null <see cref="Color"/> makes it a plain button.</summary>
+public sealed record BandBattleAction(string Label, string? Color, string Detail, Action? Choose);
+
+public sealed record BandBattle(
+    BattleCombatantScreenState Player,
+    BattleCombatantScreenState Enemy,
+    JsonArray Events,
+    string Prompt,
+    IReadOnlyList<BandBattleAction> Buttons,
+    Action? Back) : BandScreen(Back)
+{
+    public override IReadOnlyList<Action?> Actions => Buttons.Select(x => x.Choose).ToArray();
+
+    public override JsonObject ToJson() => new()
+    {
+        ["v"] = "b",
+        ["p"] = BandBattleEvents.Combatant(Player),
+        ["f"] = BandBattleEvents.Combatant(Enemy),
+        ["e"] = Events.DeepClone(),
+        ["t"] = Prompt,
+        ["b"] = 1,
+        ["l"] = new JsonArray(Buttons.Select(x => (JsonNode)new JsonArray(x.Label, x.Color ?? "", x.Detail, x.Choose is null ? 0 : 1)).ToArray()),
+    };
+}
